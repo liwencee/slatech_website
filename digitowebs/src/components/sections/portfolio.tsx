@@ -36,15 +36,9 @@ export function PortfolioSection() {
 
   const maxSlide = Math.max(0, filtered.length - visibleCount);
 
-  // Reset slide when filter changes
-  useEffect(() => {
-    setCurrentSlide(0);
-  }, [active]);
-
-  // Clamp currentSlide if it exceeds maxSlide
-  useEffect(() => {
-    if (currentSlide > maxSlide) setCurrentSlide(maxSlide);
-  }, [currentSlide, maxSlide]);
+  // The stored index can go stale when a filter or screen resize shortens the
+  // track, so clamp it when reading instead of correcting state in an effect.
+  const slide = Math.min(currentSlide, maxSlide);
 
   // Auto-scroll
   useEffect(() => {
@@ -66,12 +60,12 @@ export function PortfolioSection() {
     setCurrentSlide(Math.max(0, Math.min(index, maxSlide)));
   };
 
-  const prev = () => goTo(currentSlide - 1);
-  const next = () => goTo(currentSlide >= maxSlide ? 0 : currentSlide + 1);
+  const prev = () => goTo(slide - 1);
+  const next = () => goTo(slide >= maxSlide ? 0 : slide + 1);
 
   // Calculate the slide percentage for each card
   // Each card is (100 / visibleCount)% wide with gap accounted for via CSS
-  const translateX = currentSlide * (100 / visibleCount);
+  const translateX = slide * (100 / visibleCount);
 
   return (
     <section id="portfolio" className="py-20 lg:py-28 bg-white">
@@ -98,7 +92,10 @@ export function PortfolioSection() {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setActive(cat)}
+                onClick={() => {
+                  setActive(cat);
+                  setCurrentSlide(0); // new filter: start again from the first slide
+                }}
                 className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
                   active === cat
                     ? "bg-primary text-white shadow-lg shadow-primary/25 scale-105"
@@ -197,7 +194,7 @@ export function PortfolioSection() {
                     key={i}
                     onClick={() => goTo(i)}
                     className={`rounded-full transition-all duration-300 ${
-                      i === currentSlide
+                      i === slide
                         ? "w-8 h-2.5 bg-primary"
                         : "w-2.5 h-2.5 bg-gray-300 hover:bg-primary/40"
                     }`}

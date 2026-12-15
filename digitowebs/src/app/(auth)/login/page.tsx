@@ -28,7 +28,9 @@ export default function LoginPage() {
         return;
       }
 
-      window.location.href = "/admin";
+      // Full page load (not a client-side route change) so the new session
+      // cookie is picked up by the server-rendered admin area.
+      window.location.href = new URL("/admin", window.location.origin).href;
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {

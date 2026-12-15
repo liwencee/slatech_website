@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useAnalytics } from "@/hooks/use-analytics";
@@ -107,11 +107,12 @@ function EmailIcon({ className = "w-5 h-5" }: { className?: string }) {
 /* ------------------------------------------------------------------ */
 
 function useInView(threshold = 0.1) {
-  const ref = useRef<HTMLDivElement>(null);
+  // A callback ref stored in state (instead of useRef) so the element can be
+  // handed to the observer effect without reading a ref during render.
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [isInView, setIsInView] = useState(false);
 
   useEffect(() => {
-    const element = ref.current;
     if (!element) return;
 
     const observer = new IntersectionObserver(
@@ -126,9 +127,12 @@ function useInView(threshold = 0.1) {
 
     observer.observe(element);
     return () => observer.disconnect();
-  }, [threshold]);
+  }, [element, threshold]);
 
-  return { ref, isInView };
+  // Returned as a tuple (like useState) rather than an object: React's lint
+  // treats anything passed to a JSX `ref` as a ref, and would then forbid
+  // reading the sibling `isInView` off the same object during render.
+  return [setElement, isInView] as const;
 }
 
 /* ------------------------------------------------------------------ */
@@ -190,12 +194,12 @@ export function Footer() {
   const [subError, setSubError] = useState("");
   const { trackEvent } = useAnalytics();
 
-  const col1 = useInView(0.15);
-  const col2 = useInView(0.15);
-  const col3 = useInView(0.15);
-  const col4 = useInView(0.15);
-  const ctaBanner = useInView(0.2);
-  const newsletter = useInView(0.2);
+  const [col1Ref, col1InView] = useInView(0.15);
+  const [col2Ref, col2InView] = useInView(0.15);
+  const [col3Ref, col3InView] = useInView(0.15);
+  const [col4Ref, col4InView] = useInView(0.15);
+  const [ctaBannerRef, ctaBannerInView] = useInView(0.2);
+  const [newsletterRef, newsletterInView] = useInView(0.2);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -235,9 +239,9 @@ export function Footer() {
       {/*  SECTION 1: WhatsApp CTA Banner                              */}
       {/* ============================================================ */}
       <div
-        ref={ctaBanner.ref}
+        ref={ctaBannerRef}
         className={`bg-gradient-to-r from-primary to-primary-dark transition-all duration-700 ${
-          ctaBanner.isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+          ctaBannerInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -285,9 +289,9 @@ export function Footer() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-10">
             {/* Column 1 - About */}
             <div
-              ref={col1.ref}
+              ref={col1Ref}
               className={`transition-all duration-700 ${
-                col1.isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                col1InView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
               }`}
             >
               <Link href="/" className="flex items-center mb-5 group">
@@ -344,9 +348,9 @@ export function Footer() {
 
             {/* Column 2 - Our Services */}
             <div
-              ref={col2.ref}
+              ref={col2Ref}
               className={`transition-all duration-700 delay-100 ${
-                col2.isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                col2InView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
               }`}
             >
               <h3 className="text-white text-lg font-bold mb-6 relative pb-3 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-10 after:h-0.5 after:bg-primary after:rounded-full">
@@ -361,9 +365,9 @@ export function Footer() {
 
             {/* Column 3 - Quick Links */}
             <div
-              ref={col3.ref}
+              ref={col3Ref}
               className={`transition-all duration-700 delay-200 ${
-                col3.isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                col3InView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
               }`}
             >
               <h3 className="text-white text-lg font-bold mb-6 relative pb-3 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-10 after:h-0.5 after:bg-primary after:rounded-full">
@@ -378,9 +382,9 @@ export function Footer() {
 
             {/* Column 4 - Contact Us */}
             <div
-              ref={col4.ref}
+              ref={col4Ref}
               className={`transition-all duration-700 delay-300 ${
-                col4.isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+                col4InView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
               }`}
             >
               <h3 className="text-white text-lg font-bold mb-6 relative pb-3 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-10 after:h-0.5 after:bg-primary after:rounded-full">
@@ -437,9 +441,9 @@ export function Footer() {
       {/* ============================================================ */}
       <div className="bg-secondary">
         <div
-          ref={newsletter.ref}
+          ref={newsletterRef}
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 transition-all duration-700 ${
-            newsletter.isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+            newsletterInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
           <div className="max-w-2xl mx-auto text-center">
