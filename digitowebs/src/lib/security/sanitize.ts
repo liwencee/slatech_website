@@ -1,49 +1,53 @@
 // HTML sanitization for rich text content
-// Install: npm install isomorphic-dompurify
+import sanitize from "sanitize-html";
 
-// import DOMPurify from "isomorphic-dompurify";
+// Strict allowlist sanitizer. Anything not listed here is dropped: tags such
+// as <script>, <style>, <iframe>, <object>, <embed>, <form>, <input>, <svg>,
+// <img> and <body>, every event-handler attribute (quoted or not), `style`,
+// and any link whose scheme is not http(s), mailto or tel (so no `javascript:`
+// or `data:` URLs). Widen the allowlist deliberately if you need more markup.
+const SANITIZE_OPTIONS: sanitize.IOptions = {
+  allowedTags: [
+    "a",
+    "b",
+    "blockquote",
+    "br",
+    "code",
+    "em",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "i",
+    "li",
+    "ol",
+    "p",
+    "pre",
+    "s",
+    "small",
+    "span",
+    "strong",
+    "sub",
+    "sup",
+    "u",
+    "ul",
+  ],
+  // No `target`: it would allow window.opener (tabnabbing) without a `rel`.
+  allowedAttributes: {
+    a: ["href", "name"],
+  },
+  allowedSchemes: ["http", "https", "mailto", "tel"],
+  allowProtocolRelative: false,
+  // Drop disallowed tags but keep their text; script/style/textarea/option
+  // contents are always discarded by sanitize-html.
+  disallowedTagsMode: "discard",
+};
 
-const DANGEROUS_TAGS = [
-  "script",
-  "iframe",
-  "object",
-  "embed",
-  "form",
-  "input",
-  "button",
-];
-
-const DANGEROUS_ATTRS = [
-  "onerror",
-  "onload",
-  "onclick",
-  "onmouseover",
-  "onfocus",
-  "onblur",
-];
-
-// Basic sanitization until DOMPurify is installed
 export function sanitizeHtml(dirty: string): string {
-  let clean = dirty;
-
-  // Remove dangerous tags
-  for (const tag of DANGEROUS_TAGS) {
-    const regex = new RegExp(`<${tag}[^>]*>.*?</${tag}>`, "gi");
-    clean = clean.replace(regex, "");
-    const selfClosing = new RegExp(`<${tag}[^>]*/?\\s*>`, "gi");
-    clean = clean.replace(selfClosing, "");
-  }
-
-  // Remove dangerous attributes
-  for (const attr of DANGEROUS_ATTRS) {
-    const regex = new RegExp(`\\s${attr}\\s*=\\s*["'][^"']*["']`, "gi");
-    clean = clean.replace(regex, "");
-  }
-
-  // Remove javascript: protocol
-  clean = clean.replace(/javascript\s*:/gi, "");
-
-  return clean;
+  return sanitize(dirty, SANITIZE_OPTIONS);
 }
 
 // Sanitize text input (strip all HTML)

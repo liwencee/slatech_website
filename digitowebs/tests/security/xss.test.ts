@@ -42,6 +42,60 @@ describe("XSS Prevention - sanitizeHtml", () => {
   });
 });
 
+// Obfuscated payloads: checked structurally by parsing the sanitized output,
+// since substring checks miss encoded or split variants.
+const OBFUSCATED_PAYLOADS = [
+  "<p onclick=alert(1)>x</p>",
+  "<a href=javascript:alert(1)>x</a>",
+  '<a href="JaVaScRiPt:alert(1)">x</a>',
+  '<a href="java&#x09;script:alert(1)">x</a>',
+  '<a href="&#106;avascript:alert(1)">x</a>',
+  '<a href="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==">x</a>',
+  "<scr<script>ipt>alert(1)</scr</script>ipt>",
+  "<img src=x onerror=alert(1)//",
+  '<p style="background:url(javascript:alert(1))">x</p>',
+  "<style>*{background:url(javascript:alert(1))}</style>",
+  '<math><mi xlink:href="javascript:alert(1)">x</mi></math>',
+];
+
+const FORBIDDEN_ELEMENTS = [
+  "SCRIPT",
+  "STYLE",
+  "IMG",
+  "SVG",
+  "MATH",
+  "IFRAME",
+  "OBJECT",
+  "EMBED",
+  "FORM",
+  "INPUT",
+  "BODY",
+];
+
+describe("XSS Prevention - sanitizeHtml (obfuscated payloads)", () => {
+  for (const payload of OBFUSCATED_PAYLOADS) {
+    it(`should neutralise: ${payload.substring(0, 50)}...`, () => {
+      const root = document.createElement("div");
+      root.innerHTML = sanitizeHtml(payload);
+
+      for (const el of Array.from(root.querySelectorAll("*"))) {
+        expect(FORBIDDEN_ELEMENTS).not.toContain(el.tagName.toUpperCase());
+        for (const attr of Array.from(el.attributes)) {
+          const name = attr.name.toLowerCase();
+          expect(name.startsWith("on")).toBe(false);
+          expect(name).not.toBe("style");
+          if (name.endsWith("href")) {
+            // Strip control chars/whitespace the way browsers do before
+            // resolving the scheme, then require an allowed scheme.
+            const href = attr.value.replace(/[\u0000- ]/g, "").toLowerCase();
+            expect(href).toMatch(/^(https?:|mailto:|tel:|#|\/|$)/);
+          }
+        }
+      }
+    });
+  }
+});
+
 describe("XSS Prevention - sanitizeText", () => {
   it("should strip all HTML tags", () => {
     expect(sanitizeText('<p>Hello <b>world</b></p>')).toBe("Hello world");
