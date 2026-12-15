@@ -8,6 +8,15 @@ on:
   schedule:
     - cron: "0 6 * * 1" # Weekly Monday 6 AM UTC
 
+permissions:
+  contents: read
+
+# The Next.js app lives in digitowebs/, not at the repository root.
+# (Only `run:` steps use this; `uses:` steps below are unaffected.)
+defaults:
+  run:
+    working-directory: digitowebs
+
 jobs:
   dependency-audit:
     runs-on: ubuntu-latest
@@ -17,11 +26,17 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
+          cache-dependency-path: digitowebs/package-lock.json
       - run: npm ci
       - run: npm audit --audit-level=high
 
   sast-scan:
     runs-on: ubuntu-latest
+    # CodeQL needs to upload results to the Security tab.
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
       - name: CodeQL Analysis
@@ -32,6 +47,9 @@ jobs:
 
   secret-scanning:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,5 +67,6 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
+          cache-dependency-path: digitowebs/package-lock.json
       - run: npm ci
       - run: npx license-checker --onlyAllow "MIT;Apache-2.0;ISC;BSD-2-Clause;BSD-3-Clause;0BSD"
