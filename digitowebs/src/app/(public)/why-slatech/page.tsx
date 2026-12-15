@@ -62,7 +62,7 @@ export default function WhySlatechSolutionLimitedPage() {
             Not Another Agency Selling <span className="text-primary">Templates</span>
           </h1>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-            There are hundreds of web designers and agencies in Lagos. Here's what
+            There are hundreds of web designers and agencies in Lagos. Here&apos;s what
             actually sets Slatech Solution Limited apart, in plain terms.
           </p>
         </div>
@@ -75,8 +75,8 @@ export default function WhySlatechSolutionLimitedPage() {
             <h2 className="text-2xl font-bold text-foreground mb-3">One Partner, Not a Vendor for Every Project Type</h2>
             <p className="text-muted-foreground leading-relaxed">
               Most Lagos web design agencies stop at websites. If your business later needs
-              an online store, a customer portal, a booking system, or a mobile app, you're
-              usually starting over with a new vendor who doesn't know your business.
+              an online store, a customer portal, a booking system, or a mobile app, you&apos;re
+              usually starting over with a new vendor who doesn&apos;t know your business.
               Slatech Solution Limited covers websites, e-commerce, custom software, web applications,
               mobile apps, cloud infrastructure, SEO, hosting and branding under one roof —
               see the full breakdown on our <Link href="/services" className="text-primary font-semibold hover:underline">Services page</Link>.

@@ -43,17 +43,17 @@ function validate(state: FormState): FormErrors {
   return errors;
 }
 
-export function ContactSection() {
-  const initial: FormState = {
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    service: "",
-    message: "",
-  };
+const INITIAL_FORM: FormState = {
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+  service: "",
+  message: "",
+};
 
-  const [form, setForm] = useState<FormState>(initial);
+export function ContactSection() {
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<Partial<Record<keyof FormState, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -79,7 +79,7 @@ export function ContactSection() {
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
-      const allTouched = (Object.keys(initial) as (keyof FormState)[]).reduce(
+      const allTouched = (Object.keys(INITIAL_FORM) as (keyof FormState)[]).reduce(
         (a, k) => ({ ...a, [k]: true }),
         {} as Record<keyof FormState, boolean>
       );
@@ -112,7 +112,7 @@ export function ContactSection() {
         }
         setLoading(false);
         setSubmitted(true);
-        setForm(initial);
+        setForm(INITIAL_FORM);
         setTouched({});
         setErrors({});
         trackEvent("contact_form_submit", { service: form.service });

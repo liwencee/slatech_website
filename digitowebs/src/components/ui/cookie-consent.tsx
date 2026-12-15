@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   getConsentStatus,
@@ -9,25 +9,34 @@ import {
 } from "@/lib/utils/cookies";
 import { useAnalytics } from "@/hooks/use-analytics";
 
-export function CookieConsent() {
-  const [status, setStatus] = useState<ConsentStatus | "loading">("loading");
-  const { trackPageView } = useAnalytics();
+// The consent cookie only exists in the browser. Reading it through
+// useSyncExternalStore returns "loading" on the server and during hydration,
+// then the stored value on the client, so there is no SSR mismatch.
+const subscribeNever = () => () => {};
+const getStoredConsent = (): ConsentStatus | "loading" => getConsentStatus();
+const getServerConsent = (): ConsentStatus | "loading" => "loading";
 
-  // Read the stored consent preference after mount (avoids SSR mismatch)
-  useEffect(() => {
-    setStatus(getConsentStatus());
-  }, []);
+export function CookieConsent() {
+  const stored = useSyncExternalStore(
+    subscribeNever,
+    getStoredConsent,
+    getServerConsent
+  );
+  // A choice made in this session wins, even if the cookie could not be written.
+  const [choice, setChoice] = useState<ConsentStatus>(null);
+  const status = choice ?? stored;
+  const { trackPageView } = useAnalytics();
 
   const accept = () => {
     setConsent("accepted");
-    setStatus("accepted");
+    setChoice("accepted");
     // Fire the first page view immediately after accepting
     setTimeout(trackPageView, 100);
   };
 
   const decline = () => {
     setConsent("declined");
-    setStatus("declined");
+    setChoice("declined");
   };
 
   // Hidden during SSR, hidden once a decision has been made

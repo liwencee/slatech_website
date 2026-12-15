@@ -34,8 +34,9 @@ export function AnimateOnScroll({
     if (!element) return;
 
     if (typeof IntersectionObserver === "undefined") {
-      setIsVisible(true);
-      return;
+      // Very old browsers without IntersectionObserver: reveal on the next frame.
+      const frame = requestAnimationFrame(() => setIsVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
 
     // Reveal once the element is 15% up from the bottom of the viewport, then
