@@ -15,7 +15,8 @@ export const articleCreateSchema = z.object({
       "Slug must be URL-safe lowercase with hyphens"
     )
     .optional(),
-  content: z.any(),
+  // zod 4 no longer treats z.any() as an optional key; keep the v3 behaviour.
+  content: z.any().optional(),
   excerpt: z.string().max(500).optional(),
   cover_image_url: z.string().url().optional().nullable(),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
